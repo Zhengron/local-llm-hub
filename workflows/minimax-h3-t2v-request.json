@@ -1,0 +1,12 @@
+{
+  "service": "minimax-h3",
+  "switch": true,
+  "params": {
+    "prompt": "integrated_multimodal_description: [Shot 1] A live-action close-up of a red ceramic cup on a white studio table. The camera slowly pushes in as steam rises from the cup. Soft daylight, clear details, a single continuous shot.\noverall_soundscape: Quiet room ambience and a soft ceramic clink.\nnon_diegetic_music: N/A",
+    "width": 640,
+    "height": 384,
+    "video_frames": 124,
+    "steps": 8,
+    "seed": 11
+  }
+}

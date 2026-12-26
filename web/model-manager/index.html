@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Model Control</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">LM</span><div><strong>Local Model Control</strong><small>127.0.0.1 / MODEL CATALOG</small></div></div>
+    <div class="top-actions"><span id="last-sync">等待同步</span><button class="icon-button" id="refresh" title="刷新状态" aria-label="刷新状态">↻</button></div>
+  </header>
+  <main class="shell">
+    <section class="overview">
+      <div><p class="eyebrow">LOCAL INFERENCE WORKSPACE</p><h1>模型运行台</h1><p class="subtitle">当前机器上的可用模型、端口和运行状态</p></div>
+      <div class="overview-actions"><button class="secondary" id="stop-all">■ 停止全部</button></div>
+    </section>
+    <section class="metrics" aria-label="运行概览">
+      <div class="metric"><span>运行中</span><strong id="running-count">0</strong><small>服务与任务</small></div>
+      <div class="metric"><span>可用模型</span><strong id="model-count">0</strong><small>catalog entries</small></div>
+      <div class="metric gpu"><span>GPU 显存</span><strong id="gpu-memory">--</strong><small id="gpu-name">未读取</small></div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="cards" class="cards" aria-live="polite"></section>
+  </main>
+  <template id="service-card">
+    <article class="service-card">
+      <div class="card-head"><div><div class="status-line"><span class="status-dot"></span><span class="status-label"></span></div><h2></h2></div><span class="access-badge"></span></div>
+      <div class="model-id"></div>
+      <div class="tags"></div>
+      <div class="service-notes"></div>
+      <div class="card-meta"><div><span>协议</span><strong class="protocol"></strong></div><div><span>GPU 模式</span><strong class="gpu-mode"></strong></div><div><span>API</span><strong class="endpoint-api"></strong></div><div><span>WebUI</span><strong class="endpoint-webui"></strong></div></div>
+      <div class="card-actions"><button class="primary start">▶ 启动</button><button class="secondary stop">■ 停止</button><button class="secondary switch">↔ 切换到此模型</button><button class="primary run">▶ 运行任务</button><button class="secondary cancel-task">× 取消任务</button><span class="cli-hint"></span></div>
+      <div class="task-status"></div>
+      <div class="task-links"><a class="task-log" target="_blank" rel="noopener" hidden>任务日志</a> <a class="task-download" hidden>下载结果</a></div>
+      <form class="task-form" hidden>
+        <label class="prompt-field">提示词<textarea class="task-prompt" rows="3" maxlength="4000" placeholder="描述要生成的内容"></textarea></label>
+        <div class="frame-fields" hidden><label>首帧路径（可选）<input class="task-first-frame" placeholder="inputs/first.png"></label><label>尾帧路径（可选）<input class="task-last-frame" placeholder="inputs/last.png"></label></div>
+        <div class="task-grid"><label>输出文件<input class="task-output" value=""></label><label>宽度<input class="task-width" type="number" min="128" max="1280" step="16" value="320"></label><label>高度<input class="task-height" type="number" min="128" max="1280" step="16" value="192"></label><label>帧数<input class="task-frames" type="number" min="1" max="361" value="22"></label><label>步数<input class="task-steps" type="number" min="1" max="40" value="1"></label><label>种子<input class="task-seed" type="number" value="11"></label><label class="lora-field">LoRA 强度<input class="task-lora" type="number" min="0" max="2" step="0.05" value="0.5"></label></div>
+        <div class="task-form-actions"><button class="primary run-confirm" type="submit">开始任务</button><button class="secondary close-form" type="button">收起</button></div>
+      </form>
+    </article>
+  </template>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

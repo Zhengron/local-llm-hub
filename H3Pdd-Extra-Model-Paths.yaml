@@ -1,0 +1,3 @@
+local_h3_pdd:
+  base_path: D:/local-llm/models/minimax-h3-pdd/
+  pdd_acc: .

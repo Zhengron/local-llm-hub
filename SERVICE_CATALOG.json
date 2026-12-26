@@ -1,0 +1,465 @@
+{
+  "$schema": "./SERVICE_CATALOG.schema.json",
+  "schema_version": "1.0.0",
+  "catalog_id": "local-llm",
+  "root": "D:\\local-llm",
+  "policy": {
+    "loopback_only": true,
+    "business_repositories_are_clients_only": true,
+    "managed_storage": [
+      "models",
+      "tools",
+      "services",
+      "workflows",
+      "inputs",
+      "outputs",
+      "data",
+      "temp",
+      "downloads"
+    ],
+    "untracked_storage": [
+      "models",
+      "tools",
+      "inputs",
+      "outputs",
+      "data",
+      "temp",
+      "downloads"
+    ]
+  },
+  "profiles": {
+    "auto-video": [
+      "qwen-text",
+      "sd-turbo",
+      "qwen3-tts",
+      "voxcpm2",
+      "cosyvoice3",
+      "faster-whisper"
+    ]
+  },
+  "services": [
+    {
+      "id": "qwen-text",
+      "display_name": "Qwen3.8 Text",
+      "capabilities": ["chat", "reasoning", "code"],
+      "access": "http",
+      "protocol": "openai-compatible",
+      "model_ids": ["qwen3.8-local"],
+      "endpoint": {
+        "base_url": "http://127.0.0.1:8080/v1",
+        "webui_url": "http://127.0.0.1:8080",
+        "health_url": "http://127.0.0.1:8080/health",
+        "port": 8080,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-Qwen.ps1",
+        "start_parameters": {"Port": 8080, "ControlPort": 18080},
+        "pid_file": "data/services/qwen-text.pid",
+        "runtime_pid_file": "data/services/qwen-text.runtime.pid",
+        "control_token_file": "data/services/qwen-text.control-token",
+        "shutdown_url": "http://127.0.0.1:18080/internal/shutdown",
+        "shutdown_timeout_seconds": 30,
+        "startup_timeout_seconds": 300
+      },
+      "paths": {
+        "models": ["models/qwen3.8"],
+        "runtimes": ["tools/llama.cpp"],
+        "outputs": ["outputs/services/qwen-text"]
+      },
+      "runtime": {
+        "expected_executable": "tools/llama.cpp/llama-server.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-heavy",
+        "conflicts_with": ["voxcpm2", "cosyvoice3", "z-image-comfyui", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "sd-turbo",
+      "display_name": "SD-Turbo Image API",
+      "capabilities": ["text-to-image"],
+      "access": "http",
+      "protocol": "openai-compatible",
+      "model_ids": ["stabilityai/sd-turbo", "sd-turbo"],
+      "endpoint": {
+        "base_url": "http://127.0.0.1:7861/v1",
+        "webui_url": null,
+        "webui_note": "No standalone WebUI; API only",
+        "health_url": "http://127.0.0.1:7861/health",
+        "port": 7861,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-SDTurbo.ps1",
+        "start_parameters": {"Port": 7861},
+        "pid_file": "data/services/sd-turbo.pid",
+        "startup_timeout_seconds": 180
+      },
+      "paths": {
+        "models": ["models/sd-turbo"],
+        "runtimes": ["tools/sd-turbo-venv"],
+        "outputs": ["outputs/services/sd-turbo"]
+      },
+      "runtime": {
+        "expected_executable": "tools/sd-turbo-venv/Scripts/python.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "lazy-request",
+        "conflicts_with": ["voxcpm2", "cosyvoice3", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "qwen3-tts",
+      "display_name": "Qwen3-TTS",
+      "capabilities": ["text-to-speech", "voice-clone"],
+      "access": "http",
+      "protocol": "openai-compatible",
+      "model_ids": ["Qwen3-TTS-12Hz-1.7B-CustomVoice", "Qwen3-TTS-12Hz-1.7B-Base"],
+      "endpoint": {
+        "base_url": "http://127.0.0.1:9880/v1",
+        "webui_url": "http://127.0.0.1:9880/synthesis/",
+        "webui_note": "克隆 WebUI: http://127.0.0.1:9880/clone/",
+        "health_url": "http://127.0.0.1:9880/health",
+        "port": 9880,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-QwenTTS.ps1",
+        "start_parameters": {"Port": 9880},
+        "pid_file": "data/services/qwen3-tts.pid",
+        "runtime_pid_file": "data/services/qwen3-tts.runtime.pid",
+        "control_token_file": "data/services/qwen3-tts.control-token",
+        "shutdown_url": "http://127.0.0.1:9880/internal/shutdown",
+        "startup_timeout_seconds": 180
+      },
+      "paths": {
+        "models": ["models/qwen3-tts"],
+        "runtimes": ["tools/qwen3-tts-venv"],
+        "outputs": ["outputs/services/qwen3-tts"]
+      },
+      "runtime": {
+        "expected_executable": "tools/qwen3-tts-venv/Scripts/python.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "request-scoped",
+        "conflicts_with": ["voxcpm2", "cosyvoice3", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "faster-whisper",
+      "display_name": "Faster-Whisper Small",
+      "capabilities": ["speech-to-text", "word-timestamps"],
+      "access": "http",
+      "protocol": "openai-compatible",
+      "model_ids": ["faster-whisper-small"],
+      "endpoint": {
+        "base_url": "http://127.0.0.1:9890/v1",
+        "webui_url": null,
+        "webui_note": "No standalone WebUI; API only",
+        "health_url": "http://127.0.0.1:9890/health",
+        "port": 9890,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-Whisper.ps1",
+        "start_parameters": {"Port": 9890},
+        "pid_file": "data/services/faster-whisper.pid",
+        "runtime_pid_file": "data/services/faster-whisper.runtime.pid",
+        "control_token_file": "data/services/faster-whisper.control-token",
+        "shutdown_url": "http://127.0.0.1:9890/internal/shutdown",
+        "startup_timeout_seconds": 180
+      },
+      "paths": {
+        "models": ["models/faster-whisper-small"],
+        "runtimes": ["tools/faster-whisper-venv"],
+        "outputs": ["outputs/services/faster-whisper"]
+      },
+      "runtime": {
+        "expected_executable": "tools/faster-whisper-venv/Scripts/python.exe",
+        "host": "windows",
+        "gpu": "cpu",
+        "gpu_mode": "request-scoped-cpu",
+        "conflicts_with": []
+      }
+    },
+    {
+      "id": "voxcpm2",
+      "display_name": "VoxCPM2 TTS",
+      "capabilities": ["text-to-speech", "instruction-controlled-speech"],
+      "access": "http",
+      "protocol": "openai-compatible",
+      "model_ids": ["OpenBMB/VoxCPM2", "voxcpm2"],
+      "endpoint": {
+        "base_url": "http://127.0.0.1:9881/v1",
+        "webui_url": null,
+        "webui_note": "API only; POST /v1/audio/speech",
+        "health_url": "http://127.0.0.1:9881/health",
+        "port": 9881,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-VoxCPM2.ps1",
+        "start_parameters": {"Port": 9881},
+        "pid_file": "data/services/voxcpm2.pid",
+        "runtime_pid_file": "data/services/voxcpm2.runtime.pid",
+        "control_token_file": "data/services/voxcpm2.control-token",
+        "shutdown_url": "http://127.0.0.1:9881/internal/shutdown",
+        "startup_timeout_seconds": 180
+      },
+      "paths": {
+        "models": ["models/voxcpm2"],
+        "runtimes": ["tools/voxcpm2-venv"],
+        "outputs": ["outputs/services/voxcpm2"]
+      },
+      "runtime": {
+        "expected_executable": "tools/voxcpm2-venv/Scripts/python.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-heavy",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "cosyvoice3", "z-image-comfyui", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "cosyvoice3",
+      "display_name": "CosyVoice3 TTS (WSL2)",
+      "capabilities": ["text-to-speech", "instruction-controlled-speech", "voice-clone"],
+      "access": "http",
+      "protocol": "openai-compatible",
+      "model_ids": ["FunAudioLLM/Fun-CosyVoice3-0.5B-2512", "cosyvoice3"],
+      "endpoint": {
+        "base_url": "http://127.0.0.1:9882/v1",
+        "webui_url": null,
+        "webui_note": "API only; POST /v1/audio/speech",
+        "health_url": "http://127.0.0.1:9882/health",
+        "port": 9882,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-CosyVoice3.ps1",
+        "start_parameters": {"Port": 9882, "Distribution": "Ubuntu"},
+        "pid_file": "data/services/cosyvoice3.pid",
+        "runtime_pid_file": "data/services/cosyvoice3.runtime.pid",
+        "control_token_file": "data/services/cosyvoice3.control-token",
+        "shutdown_url": "http://127.0.0.1:9882/internal/shutdown",
+        "startup_timeout_seconds": 240
+      },
+      "paths": {
+        "models": ["models/cosyvoice3"],
+        "runtimes": ["tools/cosyvoice3-wsl"],
+        "outputs": ["outputs/services/cosyvoice3"]
+      },
+      "runtime": {
+        "expected_executable": "tools/cosyvoice3-wsl/runtime.marker",
+        "host": "wsl2",
+        "distribution": "Ubuntu",
+        "command_marker": "services.cosyvoice3_server:app",
+        "linux_executable": "tools/cosyvoice3-wsl/.venv/bin/python",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-heavy",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "voxcpm2", "z-image-comfyui", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "z-image-comfyui",
+      "display_name": "ComfyUI: Z-Image / MiniMax H3",
+      "capabilities": ["text-to-image", "text-to-video", "image-to-video", "workflow-api", "web-ui"],
+      "access": "http",
+      "protocol": "comfyui",
+      "model_ids": ["Tongyi-MAI/Z-Image-Turbo", "Comfy-Org/MiniMax-H3", "alibaba-pai/MiniMax-H3-Acc-LoRAs"],
+      "notes": "H3 PDD FL2VA 8-step is opt-in via LOCAL_LLM_H3_PDD=1; see docs/H3_PDD_BENCHMARK.md. Default custom nodes remain disabled.",
+      "endpoint": {
+        "base_url": "http://127.0.0.1:8188",
+        "webui_url": "http://127.0.0.1:8188",
+        "health_url": "http://127.0.0.1:8188/system_stats",
+        "port": 8188,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-ComfyUI.ps1",
+        "start_parameters": {"Port": 8188},
+        "pid_file": "data/services/z-image-comfyui.pid",
+        "startup_timeout_seconds": 300
+      },
+      "paths": {
+        "models": ["models/z-image", "models/minimax-h3-comfyui", "models/minimax-h3", "models/minimax-h3-pdd"],
+        "runtimes": ["tools/ComfyUI"],
+        "workflows": ["workflows/z-image-turbo-api.json", "workflows/minimax-h3/quality-t2v-api.json"],
+        "outputs": ["outputs/comfyui", "outputs/minimax-h3-runs", "outputs/services/z-image-comfyui"]
+      },
+      "runtime": {
+        "expected_executable": "tools/ComfyUI/.venv/Scripts/python.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-heavy",
+        "conflicts_with": ["qwen-text", "voxcpm2", "cosyvoice3", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "qwen-image-2-1",
+      "display_name": "ComfyUI: Qwen-Image 2.1 Q4_K_M",
+      "notes": "独立 ComfyUI 0.37.0；Q4_K_M GGUF 用于文生图并可回退运行 BFS，官方 INT8 DiT + BFS V1.1 是默认双参考图换头路径；INT8 Qwen3-VL + BF16 VAE；Qwen Research License，仅限非商业研究/评估。",
+      "capabilities": ["text-to-image", "image-edit", "head-swap", "transparent-image", "workflow-api", "web-ui"],
+      "access": "http",
+      "protocol": "comfyui",
+      "model_ids": ["abenzerps/Qwen-Image-2.1-GGUF", "Comfy-Org/Qwen-Image-2.1", "Alissonerdx/BFS-Best-Face-Swap"],
+      "endpoint": {
+        "base_url": "http://127.0.0.1:8191",
+        "webui_url": "http://127.0.0.1:8191",
+        "health_url": "http://127.0.0.1:8191/system_stats",
+        "port": 8191,
+        "authentication": "none"
+      },
+      "lifecycle": {
+        "start_script": "Start-QwenImage21-ComfyUI.ps1",
+        "start_parameters": {"Port": 8191, "ControlPort": 18191},
+        "pid_file": "data/services/qwen-image-2-1.pid",
+        "runtime_pid_file": "data/services/qwen-image-2-1.runtime.pid",
+        "control_token_file": "data/services/qwen-image-2-1.control-token",
+        "shutdown_url": "http://127.0.0.1:18191/internal/shutdown",
+        "shutdown_timeout_seconds": 30,
+        "startup_timeout_seconds": 300
+      },
+      "paths": {
+        "models": ["models/qwen-image-2.1"],
+        "runtimes": ["tools/ComfyUI-Qwen21"],
+        "workflows": ["workflows/qwen-image-2.1-t2i-api.json", "workflows/bfs-head-swap-qwen21-api.json"],
+        "outputs": ["outputs/qwen-image-2.1", "outputs/services/qwen-image-2-1"]
+      },
+      "runtime": {
+        "expected_executable": "tools/ComfyUI-Qwen21/.venv/Scripts/python.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-heavy",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "voxcpm2", "cosyvoice3", "z-image-comfyui", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "minimax-h3",
+      "display_name": "MiniMax H3 FL2VA UD-Q2_K_XL",
+      "notes": "本地基础 H3 / Unsloth GGUF；编码器 Q2_K_M；默认 640x384、124 帧、8 步；任务运行时独占 GPU。",
+      "capabilities": ["text-to-video", "image-to-video", "audio-video"],
+      "access": "cli",
+      "protocol": "local-cli",
+      "model_ids": ["unsloth/MiniMax-H3-GGUF", "minimax_h3_fl2va_pruned-UD-Q2_K_XL"],
+      "endpoint": null,
+      "lifecycle": {
+        "command_script": "Generate-MiniMaxH3.ps1"
+      },
+      "paths": {
+        "models": ["models/minimax-h3"],
+        "runtimes": ["tools/stable-diffusion.cpp"],
+        "outputs": ["outputs"]
+      },
+      "runtime": {
+        "expected_executable": "tools/stable-diffusion.cpp/sd-cli.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-cli",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "voxcpm2", "cosyvoice3", "z-image-comfyui", "qwen-image-2-1", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "minimax-h3-aftermidnight",
+      "display_name": "MiniMax H3 AfterMidnight Ref2VA",
+      "capabilities": ["text-to-video", "image-to-video", "reference-video", "audio-video", "lora-adapter"],
+      "access": "cli",
+      "protocol": "local-cli",
+      "model_ids": ["SexGod1979/AfterMidnight-MiniMax-H3-NSFW"],
+      "endpoint": null,
+      "lifecycle": {
+        "command_script": "Generate-AfterMidnight.ps1"
+      },
+      "paths": {
+        "models": ["models/minimax-h3-ref2va", "models/minimax-h3-aftermidnight"],
+        "runtimes": ["tools/stable-diffusion.cpp"],
+        "outputs": ["outputs"]
+      },
+      "runtime": {
+        "expected_executable": "tools/stable-diffusion.cpp/sd-cli.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-cli",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "voxcpm2", "cosyvoice3", "z-image-comfyui", "qwen-image-2-1", "minimax-h3", "minimax-h3-dasiwa", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "minimax-h3-dasiwa",
+      "display_name": "DaSiWa MiniMax H3 Hybrid v1",
+      "visible": false,
+      "notes": "Weights are not downloaded; hidden from the dashboard.",
+      "capabilities": ["text-to-video", "image-to-video", "reference-video", "audio-video"],
+      "access": "cli",
+      "protocol": "local-cli",
+      "model_ids": ["civitai:3251526", "DasiwaMinimaxH3_dasiwaHybridV1"],
+      "endpoint": null,
+      "lifecycle": {
+        "command_script": "Generate-DasiwaMiniMaxH3.ps1"
+      },
+      "paths": {
+        "models": ["models/dasiwa-minimax-h3", "models/minimax-h3"],
+        "runtimes": ["tools/stable-diffusion.cpp"],
+        "outputs": ["outputs"]
+      },
+      "runtime": {
+        "expected_executable": "tools/stable-diffusion.cpp/sd-cli.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-cli",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "voxcpm2", "cosyvoice3", "z-image-comfyui", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-raven", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "minimax-h3-raven",
+      "display_name": "MiniMax H3 RAVEN Streaming LoRA Probe",
+      "visible": false,
+      "notes": "The local RAVEN streaming runtime cannot start; hidden from the dashboard.",
+      "capabilities": ["text-to-video", "streaming", "autoregressive", "lora-adapter", "compatibility-probe"],
+      "access": "cli",
+      "protocol": "local-cli",
+      "model_ids": ["mvp-lab/MiniMax-H3-RAVEN-Streaming-LoRA"],
+      "endpoint": null,
+      "lifecycle": {
+        "command_script": "Test-RavenMiniMaxH3.ps1"
+      },
+      "paths": {
+        "models": ["models/minimax-h3-raven", "models/minimax-h3"],
+        "runtimes": ["tools/stable-diffusion.cpp"],
+        "outputs": ["outputs"]
+      },
+      "runtime": {
+        "expected_executable": "tools/stable-diffusion.cpp/sd-cli.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-cli-unsupported",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "voxcpm2", "cosyvoice3", "z-image-comfyui", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-pinkfluffy"]
+      }
+    },
+    {
+      "id": "minimax-h3-pinkfluffy",
+      "display_name": "PinkFluffyBunny MiniMax H3 FL2VA",
+      "visible": false,
+      "notes": "The LoRA is disabled for now; hidden from the dashboard.",
+      "capabilities": ["text-to-video", "audio-video", "lora-adapter"],
+      "access": "cli",
+      "protocol": "local-cli",
+      "model_ids": ["SexGod1979/PinkFluffyBunny-MiniMax-H3"],
+      "endpoint": null,
+      "lifecycle": {
+        "command_script": "Generate-PinkFluffyBunnyMiniMaxH3.ps1"
+      },
+      "paths": {
+        "models": ["models/minimax-h3-pinkfluffy", "models/minimax-h3"],
+        "runtimes": ["tools/stable-diffusion.cpp"],
+        "outputs": ["outputs"]
+      },
+      "runtime": {
+        "expected_executable": "tools/stable-diffusion.cpp/sd-cli.exe",
+        "host": "windows",
+        "gpu": "cuda:0",
+        "gpu_mode": "exclusive-cli",
+        "conflicts_with": ["qwen-text", "sd-turbo", "qwen3-tts", "voxcpm2", "cosyvoice3", "z-image-comfyui", "qwen-image-2-1", "minimax-h3", "minimax-h3-aftermidnight", "minimax-h3-dasiwa", "minimax-h3-raven"]
+      }
+    }
+  ]
+}

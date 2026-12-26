@@ -1,0 +1,14 @@
+local_z_image:
+  base_path: D:/local-llm/models/z-image/
+  diffusion_models: diffusion_models
+  text_encoders: text_encoders
+  vae: vae
+
+local_h3_quality:
+  base_path: D:/local-llm/models/minimax-h3-comfyui/
+  diffusion_models: diffusion_models
+  text_encoders: text_encoders
+
+local_h3_shared_vae:
+  base_path: D:/local-llm/models/minimax-h3/
+  vae: .

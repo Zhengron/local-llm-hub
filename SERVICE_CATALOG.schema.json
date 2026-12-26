@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/local-llm/service-catalog.schema.json",
+  "title": "Local LLM Service Catalog",
+  "type": "object",
+  "required": ["schema_version", "catalog_id", "root", "policy", "profiles", "services"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "catalog_id": {"const": "local-llm"},
+    "root": {"type": "string", "minLength": 3},
+    "policy": {
+      "type": "object",
+      "required": ["loopback_only", "business_repositories_are_clients_only", "managed_storage", "untracked_storage"],
+      "properties": {
+        "loopback_only": {"const": true},
+        "business_repositories_are_clients_only": {"const": true},
+        "managed_storage": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "untracked_storage": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      },
+      "additionalProperties": false
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+    },
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "display_name", "capabilities", "access", "protocol", "model_ids", "endpoint", "lifecycle", "paths", "runtime"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+          "display_name": {"type": "string", "minLength": 1},
+          "visible": {"type": "boolean"},
+          "notes": {"type": "string"},
+          "capabilities": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+          "access": {"enum": ["http", "cli"]},
+          "protocol": {"type": "string", "minLength": 1},
+          "model_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+          "endpoint": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "required": ["base_url", "health_url", "port", "authentication"],
+                "properties": {
+                  "base_url": {"type": "string", "pattern": "^http://(127\\.0\\.0\\.1|localhost|\\[::1\\])"},
+                  "webui_url": {"type": ["string", "null"], "pattern": "^http://(127\\.0\\.0\\.1|localhost|\\[::1\\])"},
+                  "webui_note": {"type": "string"},
+                  "health_url": {"type": "string", "pattern": "^http://(127\\.0\\.0\\.1|localhost|\\[::1\\])"},
+                  "port": {"type": "integer", "minimum": 1024, "maximum": 65535},
+                  "authentication": {"type": "string"}
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "lifecycle": {
+            "type": "object",
+            "properties": {
+              "start_script": {"type": "string", "minLength": 1},
+              "start_parameters": {"type": "object"},
+              "pid_file": {"type": "string", "minLength": 1},
+              "runtime_pid_file": {"type": "string", "minLength": 1},
+              "control_token_file": {"type": "string", "minLength": 1},
+              "shutdown_url": {"type": "string", "pattern": "^http://(127\\.0\\.0\\.1|localhost|\\[::1\\])"},
+              "startup_timeout_seconds": {"type": "integer", "minimum": 5, "maximum": 600},
+              "command_script": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          },
+          "paths": {
+            "type": "object",
+            "required": ["models", "runtimes", "outputs"],
+            "properties": {
+              "models": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+              "runtimes": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+              "workflows": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+              "outputs": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true}
+            },
+            "additionalProperties": false
+          },
+          "runtime": {
+            "type": "object",
+            "required": ["expected_executable", "host", "gpu", "gpu_mode", "conflicts_with"],
+            "properties": {
+              "expected_executable": {"type": "string", "minLength": 1},
+              "host": {"enum": ["windows", "wsl2"]},
+              "distribution": {"type": "string", "minLength": 1},
+              "command_marker": {"type": "string", "minLength": 1},
+              "linux_executable": {"type": "string", "minLength": 1},
+              "gpu": {"type": "string"},
+              "gpu_mode": {"type": "string"},
+              "conflicts_with": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+            },
+            "additionalProperties": false
+          }
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"access": {"const": "http"}}},
+            "then": {
+              "properties": {
+                "endpoint": {"type": "object"},
+                "lifecycle": {"required": ["start_script", "start_parameters", "pid_file", "startup_timeout_seconds"]}
+              }
+            }
+          },
+          {
+            "if": {"properties": {"access": {"const": "cli"}}},
+            "then": {
+              "properties": {
+                "endpoint": {"type": "null"},
+                "lifecycle": {"required": ["command_script"]}
+              }
+            }
+          },
+          {
+            "if": {"properties": {"runtime": {"properties": {"host": {"const": "wsl2"}}}}},
+            "then": {
+              "properties": {
+                "runtime": {"required": ["distribution", "command_marker", "linux_executable"]}
+              }
+            }
+          }
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

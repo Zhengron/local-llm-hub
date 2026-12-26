@@ -1,0 +1,2 @@
+# Existing Windows task-tree ownership dependency; no model inference packages.
+pywin32==311; sys_platform == "win32"
